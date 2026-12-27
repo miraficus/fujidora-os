@@ -6,13 +6,13 @@ This is experimental software for personal use. A successful image build does no
 
 ## Build on your PC
 
-On Fedora, install Podman once, clone this repository and check out the development branch:
+On Fedora, install Podman once, clone this repository and check out the repository:
 
 ```bash
 sudo dnf install git podman
 git clone https://github.com/miraficus/fujidora-os.git
 cd fujidora-os
-git switch fix/kiwi-config-validation
+git switch main
 ./build.sh
 ```
 
@@ -37,7 +37,7 @@ Direct `kiwi-ng system build --description .` is insufficient because it does no
 
 ## GitHub Actions fallback
 
-Both workflows remain available through **Run workflow**; select `fix/kiwi-config-validation` until the changes are merged. Download the `Fujidora-Live-ISO` artifact and extract the ISO before writing it to a USB drive. The `.iso.sha256` applies to the extracted ISO.
+Both workflows remain available through **Run workflow**; select the branch you want to test. Download the `Fujidora-Live-ISO` artifact and extract the ISO before writing it to a USB drive. The `.iso.sha256` applies to the extracted ISO.
 
 `Build Fujidora F45 Artifact` is manual. `Build Fujidora F45 ISO` is manual or triggered by `v*` tags; it uploads an artifact and additionally publishes an ISO/checksum release only for a tag. A manual run on a branch does not create a release. Tags trigger one build, not two. Logs are retained even if a build fails.
 
@@ -98,3 +98,24 @@ Verify live startup, automatic Anaconda WebUI startup, account creation and disk
 ## Fast checks
 
 Run `python3 -m unittest discover -s tests -v`, `bash scripts/check-theme.sh` and `bash -n build.sh scripts/build-image.sh config.sh`. The unit checks need no root, network or VM. The full KIWI XML validation also runs inside the builder after the local RPM repository is prepared.
+
+## RPM signature verification
+
+The image explicitly uses releasever 45 and verifies RPM package signatures. Fedora, RPM Fusion and the configured COPR keys come from the builder's `distribution-gpg-keys` / `distribution-gpg-keys-copr` packages. Each repository declares its signing certificate, which KIWI imports into the new image RPM database **before bootstrap**, even though the target root has no installed packages yet. VSCodium uses the key URL published in its installation instructions. These are OpenPGP keys for package verification, separate from Secure Boot/MOK certificates.
+
+The local ReGreet RPM is copied and signed with a disposable build-only OpenPGP key before repository metadata is created. KIWI receives its public certificate and signature verification stays enabled. The original cached or supplied RPM is unchanged. The private key is destroyed when the signing helper exits; it is not saved in the cache, image, logs or repository. No personal signing key is needed. A signature made during this build expresses trust in the locally supplied/built input; it is not independent verification of an unsigned third-party RPM's origin.
+
+The build log error `Public key ... is not installed` followed by `GPG check FAILED` means the target RPM database lacks the required package signing key. Installing keys or changing repositories on the host alone does not configure the clean image root. After updating the build scripts, retry with the same cache; a previously built ReGreet RPM can be reused.
+
+To inspect the host Fedora repositories:
+
+```bash
+cat /etc/os-release
+rpm -E %fedora
+dnf5 repo list --all
+dnf5 repo info --all
+```
+
+Fedora 45 can read repository files from `/usr/share/dnf5/repos.d/` as well as local overrides in `/etc/yum.repos.d/`. `repo info` displays effective URLs, keys and the source file. To share the details, use `dnf5 repo info --all > ~/fujidora-host-repos.txt`. The image's actual inputs remain the repositories in `config.xml` plus the temporary ReGreet repository.
+
+For an RPM-tooling integration check, `bash tests/test-rpm-signing.sh` builds a tiny fixture, signs its working copy, verifies the signature in an isolated RPM database, and checks that altered payloads are rejected. It needs rpmbuild, rpmsign, rpmkeys and GnuPG; no root or network is needed.

@@ -29,10 +29,13 @@ class DescriptionTest(unittest.TestCase):
             repo = base / 'local rpm repo'
             (repo / 'repodata').mkdir(parents=True)
             (repo / 'repodata/repomd.xml').write_text('<repomd/>')
+            (repo / 'RPM-GPG-KEY-fujidora-local.asc').write_text('public-key-fixture')
             prepare.prepare(xml, repo)
             root = ET.parse(xml).getroot()
             entry = root.find("repository[@alias='fujidora-regreet-build']")
             self.assertEqual(entry.get('imageinclude'), 'false')
+            self.assertEqual(entry.get('package_gpgcheck'), 'true')
+            self.assertEqual(entry.find('source/signing').get('key'), (repo / 'RPM-GPG-KEY-fujidora-local.asc').resolve().as_uri())
             self.assertEqual(entry.find('source').get('path'), 'dir://' + str(repo.resolve()))
             self.assertLess(list(root).index(entry), next(i for i, x in enumerate(root) if x.tag == 'packages'))
             with self.assertRaises(ValueError):
@@ -47,6 +50,29 @@ class DescriptionTest(unittest.TestCase):
                 prepare.prepare(xml, Path(directory))
             self.assertEqual(xml.read_bytes(), original)
 
+    def test_missing_local_key_leaves_description_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            xml = base / 'config.xml'
+            original = (ROOT / 'config.xml').read_bytes()
+            xml.write_bytes(original)
+            (base / 'repodata').mkdir()
+            (base / 'repodata/repomd.xml').write_text('<repomd/>')
+            with self.assertRaisesRegex(ValueError, 'signing certificate'):
+                prepare.prepare(xml, base)
+            self.assertEqual(xml.read_bytes(), original)
+
+    def test_every_remote_repo_declares_package_trust(self):
+        root = ET.parse(ROOT / 'config.xml').getroot()
+        self.assertEqual(root.findtext('preferences/release-version'), '45')
+        self.assertEqual(root.findtext('preferences/rpm-check-signatures'), 'true')
+        for repo in root.findall('repository'):
+            self.assertEqual(repo.get('package_gpgcheck'), 'true')
+            self.assertTrue(repo.findall('source/signing'), repo.get('alias'))
+        for alias in ['fedora', 'fedora-updates']:
+            key = root.find(f"repository[@alias='{alias}']/source/signing").get('key')
+            self.assertTrue(key.endswith('/fedora/RPM-GPG-KEY-fedora-45-primary'))
+
     def test_install_base_has_no_live_credentials(self):
         root = ET.parse(ROOT / 'config.xml').getroot()
         self.assertIsNone(root.find('users'))
@@ -57,6 +83,58 @@ class DescriptionTest(unittest.TestCase):
         for source in root.findall('repository/source'):
             self.assertNotIn('44', source.get('path'))
             self.assertNotIn('mystical-devil', source.get('path'))
+
+
+class LocalRpmSigningTest(unittest.TestCase):
+    def test_signing_uses_a_copy_and_cleans_private_material(self):
+        for verification_status in ['0', '1']:
+            with self.subTest(verification_status=verification_status), tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                bindir = base / 'bin'
+                bindir.mkdir()
+                gpg = """#!/usr/bin/python3
+import os,sys
+from pathlib import Path
+home=Path(os.environ['GNUPGHOME'])
+if '--quick-generate-key' in sys.argv:
+    (home/'private-keys-v1.d').mkdir()
+    (home/'private-keys-v1.d/key').write_text('private-fixture')
+    Path(os.environ['TEST_PRIVATE_HOME']).write_text(str(home))
+elif '--list-secret-keys' in sys.argv:
+    print('fpr:::::::::0123456789ABCDEF0123456789ABCDEF01234567:')
+elif '--export' in sys.argv:
+    print('public-key-fixture')
+"""
+                executable(bindir / 'gpg', gpg)
+                executable(bindir / 'gpgconf', '#!/bin/sh\nexit 0\n')
+                executable(bindir / 'rpmsign', """#!/usr/bin/python3
+import json,os,sys
+from pathlib import Path
+Path(os.environ['TEST_SIGN_ARGS']).write_text(json.dumps(sys.argv[1:]))
+with open(sys.argv[-1],'ab') as package:package.write(b'signature-fixture')
+""")
+                executable(bindir / 'rpm', '#!/bin/sh\nexit 0\n')
+                executable(bindir / 'rpmkeys', '#!/bin/sh\ncase "$*" in *--checksig*) exit "$TEST_VERIFY_STATUS" ;; esac\n')
+                original = base / 'original.rpm'
+                original.write_bytes(b'package-fixture')
+                env = dict(os.environ, PATH=str(bindir)+':'+os.environ['PATH'], TEST_PRIVATE_HOME=str(base/'home-path'), TEST_SIGN_ARGS=str(base/'args'), TEST_VERIFY_STATUS=verification_status)
+                result = subprocess.run(['bash', str(ROOT/'scripts/sign-local-rpm.sh'), str(original), str(base/'signed.rpm'), str(base/'public.asc')], env=env)
+                self.assertEqual(result.returncode, int(verification_status))
+                self.assertEqual(original.read_bytes(), b'package-fixture')
+                self.assertEqual((base/'signed.rpm').read_bytes(), b'package-fixturesignature-fixture')
+                self.assertEqual((base/'public.asc').read_text(), 'public-key-fixture\n')
+                self.assertFalse(Path((base/'home-path').read_text()).exists())
+                args = json.loads((base/'args').read_text())
+                self.assertIn('_openpgp_sign_id 0123456789ABCDEF0123456789ABCDEF01234567', args)
+                self.assertIn('--addsign', args)
+
+    def test_signing_rejects_overwriting_original(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)/'input.rpm'
+            source.write_bytes(b'original')
+            result = subprocess.run(['bash',str(ROOT/'scripts/sign-local-rpm.sh'),str(source),str(source),str(Path(directory)/'key')],capture_output=True)
+            self.assertEqual(result.returncode,2)
+            self.assertEqual(source.read_bytes(),b'original')
 
 
 class LiveBootTest(unittest.TestCase):

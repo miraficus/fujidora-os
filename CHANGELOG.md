@@ -4,6 +4,11 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Build fix
+
+- Place the local Podman build workspace on an anonymous disk-backed `/var/tmp` volume. The supplied build log passed RPM installation but failed copying the root overlay because the container filesystem rejected `security.selinux` extended attributes (`rsync` exit 23).
+- Keep SELinux attributes and existing package/cache behavior; remove the temporary volume with the container. Wrapper tests pass; a full Fedora host rebuild is still required.
+
 ### Documentation
 
 - Restore the original Monochrome Collection, Monochrome KDE Theme and Kora Grey Icon Pack links in README.

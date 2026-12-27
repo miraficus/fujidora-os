@@ -41,7 +41,9 @@ mkdir -p -- "$output_dir" "$cache_dir"
 # KIWI potřebuje skutečný root, loop zařízení a mount; rootless Podman nestačí.
 podman_cmd=(podman)
 if ((EUID != 0)); then podman_cmd=(sudo podman); fi
-mounts=(-v "$repo_dir:/src:ro" -v "$output_dir:/out" -v "$cache_dir:/cache")
+# KIWI kopíruje SELinux xattrs; overlay rootfs je nemusí podporovat.
+# Anonymní diskový svazek se odstraní s kontejnerem díky --rm.
+mounts=(-v /var/tmp -v "$repo_dir:/src:ro" -v "$output_dir:/out" -v "$cache_dir:/cache")
 args=(/out /cache)
 if [[ -n "$regreet_rpm" ]]; then
     regreet_rpm=$(realpath -e -- "$regreet_rpm")

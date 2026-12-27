@@ -15,7 +15,7 @@ cd fujidora-os
 ./build.sh
 ```
 
-The script starts a **rootful privileged Fedora 45 container**, because KIWI needs mounts and loop devices. It asks for sudo when necessary. Build tools are installed inside that container. Your checkout is mounted read-only. Use a trusted checkout; this is a system image build, not a sandbox for untrusted code.
+The script starts a **rootful privileged Fedora 45 container**, because KIWI needs mounts and loop devices. It asks for sudo when necessary. Build tools are installed inside that container. The temporary build root under `/var/tmp` uses an anonymous disk-backed Podman volume, so KIWI can preserve SELinux extended attributes instead of writing them to the container overlay filesystem. `--rm` removes this temporary volume on exit; output and cache remain in their host directories. Your checkout is mounted read-only. Use a trusted checkout; this is a system image build, not a sandbox for untrusted code.
 
 The result is in `out/`: an ISO, its `.iso.sha256`, timestamped logs and an input manifest. Intermediate image trees live inside the temporary container and disappear when it exits. You need substantial free disk space in Podman's rootful storage as well as room for the ISO; start with at least 40 GiB free and allow more as the image grows.
 

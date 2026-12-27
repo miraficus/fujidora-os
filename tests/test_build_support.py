@@ -219,6 +219,8 @@ class LocalWrapperTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             invocation = json.loads((base / 'log').read_text())
             self.assertIn('--privileged', invocation['args'])
+            self.assertIn('--rm', invocation['args'])
+            self.assertIn(['-v', '/var/tmp'], [invocation['args'][i:i+2] for i in range(len(invocation['args']) - 1)])
             self.assertIn(str(ROOT) + ':/src:ro', invocation['args'])
             self.assertIn(str(rpm) + ':/input/regreet.rpm:ro', invocation['args'])
             self.assertIn('registry.fedoraproject.org/fedora:45', invocation['args'])

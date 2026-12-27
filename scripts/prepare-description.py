@@ -12,10 +12,15 @@ def prepare(description: Path, rpm_repo: Path) -> None:
         raise ValueError('The temporary ReGreet repository is already configured')
     if not (rpm_repo / 'repodata/repomd.xml').is_file():
         raise ValueError('The ReGreet RPM repository has no metadata')
+    signing_key = rpm_repo / 'RPM-GPG-KEY-fujidora-local.asc'
+    if not signing_key.is_file() or signing_key.stat().st_size == 0:
+        raise ValueError('The local ReGreet RPM signing certificate is missing')
     repo = ET.Element('repository', {
         'type': 'rpm-md', 'alias': 'fujidora-regreet-build', 'imageinclude': 'false',
+        'package_gpgcheck': 'true',
     })
-    ET.SubElement(repo, 'source', {'path': 'dir://' + str(rpm_repo.resolve())})
+    source = ET.SubElement(repo, 'source', {'path': 'dir://' + str(rpm_repo.resolve())})
+    ET.SubElement(source, 'signing', {'key': signing_key.resolve().as_uri()})
     # Repositories must precede package sections in the KIWI schema.
     index = next(i for i, element in enumerate(root) if element.tag == 'packages')
     root.insert(index, repo)

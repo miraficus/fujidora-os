@@ -25,7 +25,8 @@ echo "Pracovní adresář: $work_dir"
 # Dočasný root i staging zaniknou s kontejnerem; při nativním běhu je nemažeme automaticky.
 dnf --setopt=cachedir="$cache_dir/dnf" --setopt=keepcache=True -y install \
     kiwi kiwi-systemdeps python3-kiwi git dnf-plugins-core createrepo_c \
-    e2fsprogs btrfs-progs dosfstools xfsprogs squashfs-tools xorriso genisoimage python3
+    e2fsprogs btrfs-progs dosfstools xfsprogs squashfs-tools xorriso genisoimage python3 \
+    distribution-gpg-keys distribution-gpg-keys-copr gnupg2 rpm-sign gawk
 
 rpm_cache="$cache_dir/regreet/$REGREET_COMMIT"
 mkdir -p "$rpm_cache" "$work_dir/rpms" "$work_dir/description"
@@ -59,7 +60,9 @@ fi
 [[ $(rpm -qp --qf '%{NAME}' "$rpm_file") == regreet-miraficus ]]
 [[ $(rpm -qp --qf '%{ARCH}' "$rpm_file") == x86_64 ]]
 [[ $(rpm -qp --qf '%{RELEASE}' "$rpm_file") == *.fc45 ]]
-cp -- "$rpm_file" "$work_dir/rpms/regreet-miraficus.rpm"
+# Podepisuje se jen pracovní kopie. RPM v cache nebo dodané uživatelem se nemění.
+bash "$source_dir/scripts/sign-local-rpm.sh" "$rpm_file" \
+    "$work_dir/rpms/regreet-miraficus.rpm" "$work_dir/rpms/RPM-GPG-KEY-fujidora-local.asc"
 createrepo_c "$work_dir/rpms"
 cp -a -- "$source_dir/config.xml" "$source_dir/config.sh" "$source_dir/root" "$work_dir/description/"
 python3 "$source_dir/scripts/prepare-description.py" "$work_dir/description/config.xml" "$work_dir/rpms"
@@ -80,7 +83,7 @@ done
     printf 'fedora=%s\nconfigured_regreet_commit=%s\n' "$FEDORA_RELEASE" "$REGREET_COMMIT"
     if [[ -n "$supplied_rpm" ]]; then echo 'regreet_source=supplied-rpm'; else echo "regreet_source=$REGREET_REPOSITORY"; fi
     git -c safe.directory="$source_dir" -C "$source_dir" rev-parse HEAD
-    sha256sum "$rpm_file" "$source_dir/config.xml"
+    sha256sum "$rpm_file" "$source_dir/config.xml" "$work_dir/rpms/RPM-GPG-KEY-fujidora-local.asc"
     kiwi-ng --version
 } > "$output_dir/$build_id-inputs.txt"
 echo "Hotovo: $output_dir (ISO, .sha256, logy a vstupy sestavení)"

@@ -12,34 +12,48 @@
         </type>
         <version>1.0.0</version>
         <packagemanager>dnf</packagemanager>
+        <release-version>45</release-version>
+        <rpm-check-signatures>true</rpm-check-signatures>
     </preferences>
 
     <!-- liveuser vzniká až za běhu live ISO, nesmí být v instalačním základu. -->
 
     <!-- PŘÍMÁ ZRCADLA PRO FEDORU 45 -->
-    <repository type="rpm-md" alias="fedora">
-        <source path="https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/"/>
+    <repository type="rpm-md" alias="fedora" package_gpgcheck="true">
+        <source path="https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/">
+            <signing key="file:///usr/share/distribution-gpg-keys/fedora/RPM-GPG-KEY-fedora-45-primary"/>
+        </source>
     </repository>
 
-    <repository type="rpm-md" alias="fedora-updates">
-        <source path="https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/"/>
+    <repository type="rpm-md" alias="fedora-updates" package_gpgcheck="true">
+        <source path="https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/">
+            <signing key="file:///usr/share/distribution-gpg-keys/fedora/RPM-GPG-KEY-fedora-45-primary"/>
+        </source>
     </repository>
 
     <!-- COPR REPOZITÁŘE PRO FEDORU 45 -->
-    <repository type="rpm-md" alias="copr-cachyos" imageinclude="true">
-        <source path="https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos/fedora-45-x86_64/"/>
+    <repository type="rpm-md" alias="copr-cachyos" imageinclude="true" package_gpgcheck="true">
+        <source path="https://download.copr.fedorainfracloud.org/results/bieszczaders/kernel-cachyos/fedora-45-x86_64/">
+            <signing key="file:///usr/share/distribution-gpg-keys/copr/copr-bieszczaders-kernel-cachyos.gpg"/>
+        </source>
     </repository>
 
-    <repository type="rpm-md" alias="rpmfusion-nonfree-steam" imageinclude="true">
-        <source path="https://download1.rpmfusion.org/nonfree/fedora/steam/45/x86_64/"/>
+    <repository type="rpm-md" alias="rpmfusion-nonfree-steam" imageinclude="true" package_gpgcheck="true">
+        <source path="https://download1.rpmfusion.org/nonfree/fedora/steam/45/x86_64/">
+            <signing key="file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-2020"/>
+        </source>
     </repository>
 
-    <repository type="rpm-md" alias="copr-hhd" imageinclude="true">
-    <source path="https://download.copr.fedorainfracloud.org/results/hhd-dev/hhd/fedora-45-x86_64/"/>
+    <repository type="rpm-md" alias="copr-hhd" imageinclude="true" package_gpgcheck="true">
+        <source path="https://download.copr.fedorainfracloud.org/results/hhd-dev/hhd/fedora-45-x86_64/">
+            <signing key="file:///usr/share/distribution-gpg-keys/copr/copr-hhd-dev-hhd.gpg"/>
+        </source>
     </repository>
 
-    <repository type="rpm-md" alias="vscodium" imageinclude="true">
-    <source path="https://paulcarroty.gitlab.io/vscodium-deb-rpm-repo/rpms/"/>
+    <repository type="rpm-md" alias="vscodium" imageinclude="true" package_gpgcheck="true">
+        <source path="https://paulcarroty.gitlab.io/vscodium-deb-rpm-repo/rpms/">
+            <signing key="https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg"/>
+        </source>
     </repository>
 
 <!-- ZDE PŘIDEJTE BOOTSTRAP -->

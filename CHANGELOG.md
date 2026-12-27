@@ -1,0 +1,67 @@
+# Changelog
+
+Development history of Fujidora. These entries describe repository changes, not published or fully validated ISO releases. Current implementation details and test limits are in [docs/development.md](docs/development.md).
+
+## Unreleased
+
+### Documentation
+
+- Restore the original Monochrome Collection, Monochrome KDE Theme and Kora Grey Icon Pack links in README.
+- Keep README focused on the project, included applications, appearance and a short build quickstart using `main`.
+- Move detailed build instructions to [docs/build.md](docs/build.md), and implementation/troubleshooting notes to [docs/development.md](docs/development.md).
+- Add this changelog so future change summaries do not replace the README or its upstream references.
+- Record the supplied Fedora 45 host repository comparison and the outstanding full-build/installation tests.
+
+## 2026-12-28
+
+### Fixed
+
+- Declare trusted RPM signing keys before KIWI bootstrap, addressing `Public key ... is not installed` and `GPG check FAILED` in the first local Fedora 45 build.
+- Explicitly select release version 45 and enable RPM package signature verification.
+- Sign only a temporary copy of the locally built or supplied ReGreet RPM and provide its public certificate to KIWI. Preserve cached/input RPMs and remove disposable private signing material after use.
+
+### Validation
+
+- Eleven offline/rootless tests, KIWI XML schemas, shell syntax and asset checks pass.
+- The real RPM signing integration test is supplied, but could not complete in the agent's socket-restricted environment. The full image still needs a successful rebuild and runtime test.
+
+## 2026-12-27
+
+### Changed
+
+- Move the Fedora base, package repositories and build containers from Fedora 44 to Fedora 45.
+- Replace Calamares with Anaconda WebUI and Fedora's `liveinst` launcher.
+- Use dracut-live/dmsquash for the live installation source and include UEFI boot components.
+- Create `liveuser` at live boot, keeping the test account and password out of the installation base.
+- Replace the dead ReGreet COPR with the pinned GTK Miraficus fork; accept a prebuilt Fedora 45 ReGreet RPM as an alternative to compilation.
+
+### Added
+
+- Local `build.sh` through rootful Podman, sharing the build backend with GitHub Actions.
+- Reusable package/ReGreet cache, timestamped build logs and input manifests.
+- Official Fedora kernel as a backup alongside the primary CachyOS kernel.
+- EAC/Secure Boot research notes, without claiming verified Fortnite compatibility.
+
+## 2026-10-22
+
+### Fixed
+
+- Add 300 KiB of ISO end padding to prevent the reproduced BIOS GRUB kernel-read corruption and triple fault; write the final ISO SHA256.
+- Label the generated greetd configuration for SELinux and set the bundled Fuji wallpaper in Plasma.
+- Configure Kitty as the default terminal and Czech as the Plasma keyboard layout.
+
+### Added
+
+- Installer autostart restricted to the live session.
+- ProtonDB and Are We Anti-Cheat Yet? application-menu links.
+- JetBrains Mono defaults for the six KDE font roles.
+
+## 2026-10-21
+
+### Added and fixed
+
+- Correct KIWI XML structure and the VSCodium RPM repository URL.
+- Add missing PAM session integration, Czech locale data, live autologin and live-only SSH support.
+- Supply Discover backends, Flathub, Kvantum and Aurorae.
+- Bundle editable Monochrome components with their attribution/license files and place user configurations in `/etc/skel/.config`.
+- Configure native Wayland Conky and add Flatseal, Okular and the Fujidora application-launcher icon.

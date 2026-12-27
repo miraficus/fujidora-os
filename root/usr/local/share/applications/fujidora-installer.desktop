@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Install Fujidora
+Name[cs]=Nainstalovat Fujidoru
+Comment=Install Fujidora with Anaconda
+Comment[cs]=Nainstalovat Fujidoru pomocí Anacondy
+Exec=/usr/local/bin/fujidora-installer
+TryExec=/usr/bin/liveinst
+Icon=/usr/share/icons/hicolor/scalable/apps/fujidora.svg
+Terminal=false
+Categories=System;
+StartupNotify=true

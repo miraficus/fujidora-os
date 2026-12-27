@@ -2,11 +2,11 @@
 Type=Application
 Name=Install Fujidora
 Name[cs]=Nainstalovat Fujidoru
-Comment=Install the system on a disk
-Comment[cs]=Nainstalovat systém na disk
+Comment=Install Fujidora with Anaconda
+Comment[cs]=Nainstalovat Fujidoru pomocí Anacondy
 Exec=/usr/local/bin/fujidora-installer
-TryExec=/usr/bin/calamares
+TryExec=/usr/bin/liveinst
 Icon=/usr/share/icons/hicolor/scalable/apps/fujidora.svg
 Terminal=false
-Categories=Qt;KDE;System;
+Categories=System;
 StartupNotify=true

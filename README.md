@@ -1,67 +1,100 @@
 # Fujidora
 
-**Fujidora** is my personal, custom Fedora 44 gaming distribution built with `kiwi-ng` and GitHub Actions. 
+Fujidora is a personal Fedora 45 gaming remix built with KIWI-ng. It uses KDE Plasma on Wayland, bundled Monochrome/Kora Grey assets, JetBrains Mono and the GTK [Miraficus ReGreet fork](https://github.com/miraficus/ReGreet). The installer is Fedora's Anaconda WebUI.
 
-It is tailored specifically for my desktop PC and handheld devices (such as the Lenovo Legion Go). 
+This is experimental software for personal use. A successful image build does not replace a VM installation test.
 
-## Features
-* **Base**: Fedora 44 (featuring CachyOS kernel).
-* **Desktop**: KDE Plasma (Wayland) with a clean, verbose text-based boot sequence (no Plymouth).
-* **Display Manager**: ReGreet / SDDM.
-* **Pre-installed Gaming & Utilities (Flatpaks)**:
-  * Steam, Lutris, Heroic Games Launcher, Prism Launcher, Bottles
-  * Discord, Floorp, VSCodium, ProtonPlus, Protontricks, Gear Lever
-* **Handheld Support**: Includes `hhd` (Handheld Daemon) for hardware control on devices like the Legion Go.
+## Build on your PC
 
-## Status
-🛠️ **Personal Use Only.** This is an experimental, custom-built distribution for my own hardware. There is no official support or guarantee of stability.
+On Fedora, install Podman once, clone this repository and check out the development branch:
 
+```bash
+sudo dnf install git podman
+git clone https://github.com/miraficus/fujidora-os.git
+cd fujidora-os
+git switch fix/kiwi-config-validation
+./build.sh
+```
 
-## Links
-### Themes
+The script starts a **rootful privileged Fedora 45 container**, because KIWI needs mounts and loop devices. It asks for sudo when necessary. Build tools are installed inside that container. Your checkout is mounted read-only. Use a trusted checkout; this is a system image build, not a sandbox for untrusted code.
 
-[Monochrome Collection](https://store.kde.org/c/1361201)
-[Monochrome KDE Theme](https://store.kde.org/p/2143824)
-[Kora Grey Icon Pack](https://store.kde.org/p/1256209)
+The result is in `out/`: an ISO, its `.iso.sha256`, timestamped logs and an input manifest. Intermediate image trees live inside the temporary container and disappear when it exits. You need substantial free disk space in Podman's rootful storage as well as room for the ISO; start with at least 40 GiB free and allow more as the image grows.
 
+Options:
 
-## ISO finalization
+```bash
+./build.sh --output-dir "$HOME/Stažené/Fujidora" --cache-dir "$HOME/.cache/fujidora-build"
+./build.sh --regreet-rpm "$HOME/Stažené/regreet-miraficus-0.5.0-1.fc45.x86_64.rpm"
+```
 
-After KIWI builds the image, both workflows run `python3 scripts/pad-iso.py /tmp/fujidora_output/*.iso` before uploading it. This ensures at least 300 KiB of readable trailing space beyond the ISO 9660 volume and writes a matching `.iso.sha256` checksum. The operation is idempotent and rejects truncated images.
+The optional RPM must be the GTK `regreet-miraficus` package for Fedora 45 x86_64. Download and unpack it from the ReGreet repository's Fedora RPM workflow first. This avoids compiling the greeter. Without it, the script builds the GTK commit pinned in `build.env`, verifies the checkout and caches the resulting RPM. Changing the pin rebuilds the package. The Qt branch is not used.
 
-The original image placed the kernel at the very end of an unpadded ISO. A reconstructed diagnostic image reproduced an incorrect GRUB file hash and a triple fault at kernel entry; adding the padding restored the correct hash and let the kernel initialize. The padding does not change files inside the ISO. For a manual local KIWI build, run the same script before distributing the image.
+`.build-cache/` stores the greeter RPM and DNF/KIWI downloads between builds. The cache and files are created by root inside the container; removing the whole cache may require sudo. Parallel builds sharing a cache are rejected. `out/` and `.build-cache/` are excluded from git. A new build can replace an ISO of the same version in the output directory, so copy aside images you want to keep.
+
+Local and GitHub builds both call `scripts/build-image.sh`. The script stages the KIWI description, creates a temporary RPM repository for ReGreet, checks local assets and XML, builds the image, pads it and calculates its final SHA256. The temporary RPM repository is not configured in the installed system. ReGreet updates are made by rebuilding the image or installing a newer RPM; there is no remote ReGreet update repository yet.
+
+Direct `kiwi-ng system build --description .` is insufficient because it does not prepare the local ReGreet RPM repository. Use the wrapper. The lower-level `scripts/build-image.sh OUTPUT CACHE [RPM]` is intended for the Fedora 45 container and Actions.
+
+## GitHub Actions fallback
+
+Both workflows remain available through **Run workflow**; select `fix/kiwi-config-validation` until the changes are merged. Download the `Fujidora-Live-ISO` artifact and extract the ISO before writing it to a USB drive. The `.iso.sha256` applies to the extracted ISO.
+
+`Build Fujidora F45 Artifact` is manual. `Build Fujidora F45 ISO` is manual or triggered by `v*` tags; it uploads an artifact and additionally publishes an ISO/checksum release only for a tag. A manual run on a branch does not create a release. Tags trigger one build, not two. Logs are retained even if a build fails.
+
+## Live system and Anaconda
+
+The image uses KIWI's `dmsquash` mode with Fedora's `dracut-live`, as used by Fedora's own KIWI live images. The base image can be detected by Anaconda through `/run/rootfsbase` or the dracut live-base device. The ISO includes UEFI boot components as well as the BIOS GRUB packages; both boot paths still need full-image tests after this migration.
+
+Anaconda WebUI (`anaconda-live`, `anaconda-webui`, `anaconda-install-env-deps`) replaces Calamares. The official `/usr/bin/liveinst` handles Polkit and Wayland. Firefox is included for the installer WebUI; it does not replace the bundled Floorp Flatpak. The menu entry and live-only KDE autostart open the installer, but never choose a disk or confirm installation automatically. The installer asks for the account and password for the installed system.
+
+`liveuser` with password `live` is created **at live boot**, after the immutable installation base is mounted. It belongs to `wheel` and inherits `/etc/skel`. It is not baked into the base filesystem that Anaconda copies to disk. A systemd generator supplies live-only Plasma autologin and SSH; installed-system boots receive neither override. The generated greetd TOML is labelled from `/etc/greetd/config.toml` before greetd starts, preserving SELinux enforcing.
+
+## Kernels and EAC v2
+
+The image includes the usual `kernel-cachyos` from the Fedora 45 COPR and the official Fedora `kernel`, including modules. The ordinary CachyOS variant currently requires an x86-64-v3 CPU. Anaconda discovers the versioned `/boot/vmlinuz-*` files and generates the installed-system boot entries for both. The post-install snippet keeps the GRUB menu visible and selects CachyOS by default, or the signed Fedora kernel if Secure Boot is detected as enabled. KIWI chooses the newest installed kernel for the live ISO itself; it does not promise a separate live menu entry for each RPM kernel family.
+
+The stock Fedora kernel is a signed alternative for compatibility and further EAC v2 testing. It is **not** presented as confirmed Fortnite support. The Fedora CachyOS COPR's ordinary kernel is unsigned and is not the CachyOS/Arch `linux-cachyos-eac` package. See [the EAC notes](docs/eac.md) for what is still required. No Secure Boot keys are enrolled or changed by the build or installer, and no validation is disabled.
 
 ## Desktop assets
 
-Theme files are stored in this repository and can be edited directly. The build only runs `bash scripts/check-theme.sh`; it does not download or overwrite Monochrome assets.
+Theme assets are versioned here, not downloaded during a build. Edit them directly.
 
 | Component | Repository path |
 | --- | --- |
 | Global theme | `root/usr/share/plasma/look-and-feel/Monochrome/` |
-| Plasma desktop theme | `root/usr/share/plasma/desktoptheme/Monochrome/` |
+| Plasma theme | `root/usr/share/plasma/desktoptheme/Monochrome/` |
 | Colors | `root/usr/share/color-schemes/Monochrome.colors` |
 | Window decorations | `root/usr/share/aurorae/themes/` |
-| Kvantum themes | `root/etc/skel/.config/Kvantum/` |
+| Kvantum | `root/etc/skel/.config/Kvantum/` |
 | Conky | `root/etc/skel/.config/conky/conky.conf` |
 | Kitty | `root/etc/skel/.config/kitty/kitty.conf` |
+| Czech Plasma keyboard | `root/etc/skel/.config/kxkbrc` |
 | Fuji wallpaper | `root/usr/share/backgrounds/fuji/default/fuji.jpg` |
-| Plasma keyboard layout | `root/etc/skel/.config/kxkbrc` |
-| Calamares branding | `root/etc/calamares/branding/fujidora/branding.desc` |
+| GTK greeter | `root/etc/greetd/regreet.toml`, `regreet.css` |
+| Anaconda defaults | `root/etc/anaconda/conf.d/90-fujidora.conf` |
 
-Monochrome originates from [pwyde/monochrome-kde](https://github.com/pwyde/monochrome-kde). The bundled Plasma desktop component was copied from commit `1c9983e8d1384ec2d9ff0fac59c5265fc74d0e6b`; its license and authorship files are included.
+Monochrome originates from [pwyde/monochrome-kde](https://github.com/pwyde/monochrome-kde); the bundled Plasma component comes from `1c9983e8d1384ec2d9ff0fac59c5265fc74d0e6b` with license/authorship files. The greeter TOML/CSS examples come from the pinned Miraficus ReGreet GTK source and use the same local wallpaper.
 
-`config.sh` copies the completed `/etc/skel/.config` into the existing liveuser account, because KIWI creates that user before running the script. New users receive the same defaults from `/etc/skel`.
+KDE uses Kitty as the terminal and JetBrains Mono for all six font roles (10 pt, small text 8 pt). The Games menu includes ProtonDB and Are We Anti-Cheat Yet? links. One-time Plasma updates set the Fujidora menu icon and Fuji wallpaper while preserving later user choices. Conky uses its native Wayland output.
 
-The default terminal is Kitty (`TerminalApplication` and `TerminalService` in `kdeglobals`), including applications launched with `Terminal=true`. Plasma defaults to the Czech keyboard layout through `kxkbrc`; this is separate from the console keymap and ReGreet layout. Calamares uses the `fujidora` branding component, reusing the bundled launcher SVG and Fuji wallpaper. This supplies the missing startup branding; disk installation still requires an end-to-end VM test.
+Native applications include Steam, Lutris, Flatseal, Okular, VSCodium and the usual KDE utilities. System Flatpaks include Heroic, Discord, Prism Launcher, Protontricks, Floorp and ProtonUp-Qt, with Flathub configured. Gear Lever and Bottles remain excluded.
 
-KDE defaults to JetBrains Mono at 10 pt for general text, menus, toolbars, window titles and fixed-width text; the small-text font is 8 pt. The existing JetBrains Mono package supplies the font, while other installed fonts remain available for fallback glyphs.
+## ISO finalization and VM testing
 
-The Games menu includes ProtonDB and Are We Anti-Cheat Yet? launchers, which open their sites in the default browser through `xdg-open`.
+The common build script runs `scripts/pad-iso.py` to ensure 300 KiB of readable space beyond the ISO9660 volume and calculate the final checksum. This fixes the earlier GRUB end-of-disc read corruption/triple fault. The operation is idempotent and rejects a truncated image. Do not remove it when changing the build process.
 
-Calamares opens automatically when `liveuser` logs into live Plasma. Its autostart helper requires both `rd.live.image` and `root=live:` in the boot command line, so installed-system logins do not launch it. Both autostart and the application menu use `fujidora-installer`, which invokes `sudo -A` with a KDialog password prompt. This uses the current user's sudo authorization and password (`live` for liveuser), matching the working terminal command. The local `calamares.desktop` overrides the packaged kdesu launcher through normal XDG application precedence. No password is stored and cancelling the dialog cancels authentication. Opening the installer does not start an installation; the user still chooses the target and confirms installation in Calamares.
+Create a disposable installation disk **once**:
 
-Plasma's one-time update scripts in `root/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/` set the Fujidora launcher icon and Fuji wallpaper after the initial layout is created. Subsequent logins preserve the user's choices. ReGreet uses the same bundled wallpaper independently.
+```bash
+qemu-img create -f qcow2 fujidora-test.qcow2 64G
+qemu-system-x86_64 -enable-kvm -cpu host -m 8192 -smp 4 -boot d \
+  -cdrom out/fujidora.x86_64-1.0.0.iso \
+  -drive file=fujidora-test.qcow2,format=qcow2,if=virtio \
+  -no-reboot -no-shutdown
+```
 
-On live boots, the autologin generator creates a runtime-only greetd configuration. Before greetd starts, `ExecStartPre` copies the SELinux label from `/etc/greetd/config.toml` onto that generated file. This lets greetd read it with SELinux enforcing, including after generator reruns; normal installed-system boots do not receive the override.
+Verify live startup, automatic Anaconda WebUI startup, account creation and disk installation. Remove the CD-ROM when testing the installed system. Confirm that your new account works, `liveuser` is absent and both kernels have boot entries. Test UEFI separately with OVMF. A BIOS/QEMU boot test alone cannot establish Secure Boot or EAC compatibility.
 
-For a VM installation test, create a disposable disk once with `qemu-img create -f qcow2 fujidora-test.qcow2 64G`, then add `-drive file=fujidora-test.qcow2,format=qcow2,if=virtio` to the QEMU command. A CD-ROM alone provides no writable installation target.
+## Fast checks
+
+Run `python3 -m unittest discover -s tests -v`, `bash scripts/check-theme.sh` and `bash -n build.sh scripts/build-image.sh config.sh`. The unit checks need no root, network or VM. The full KIWI XML validation also runs inside the builder after the local RPM repository is prepared.

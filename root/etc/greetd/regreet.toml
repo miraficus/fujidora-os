@@ -1,16 +1,41 @@
+# Copy to /etc/greetd/regreet.toml after backing up your current configuration.
+desktop_layout = true
+skip_selection = false
+
 [GTK]
 application_prefer_dark_theme = true
-cursor_theme_name = "Adwaita"
-font_name = "Cantarell 16"
+theme_name = "Breeze-Dark"
+icon_theme_name = "kora-grey"
+cursor_theme_name = "breeze_cursors"
+font_name = "JetBrains Mono 10"
 
 [background]
 path = "/usr/share/backgrounds/fuji/default/fuji.jpg"
 fit = "Cover"
+# Static wallpapers are preferred; enable explicitly for animated images or videos.
+motion = false
 
 [commands]
 reboot = ["systemctl", "reboot"]
 poweroff = ["systemctl", "poweroff"]
 
+[widget]
+# Show the optional built-in on-screen keyboard toggle in desktop layout.
+keyboard = true
+
 [widget.clock]
-format = "%a %H:%M"
+format = '<span size="xx-large">%H:%M</span>%n<span size="small">%A, %d. %m. %Y</span>'
 resolution = "500ms"
+timezone = "Europe/Prague"
+locale = "cs_CZ"
+
+[widget.power]
+# Extra actions in the desktop footer (only if logind reports support).
+extended = true
+# Confirm power actions before executing them.
+confirm = true
+suspend = true
+hibernate = true
+hybrid_sleep = false
+# Reboot directly into UEFI settings, if supported.
+firmware_setup = true

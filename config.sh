@@ -6,6 +6,15 @@ systemctl disable sddm.service
 systemctl enable --force greetd.service
 systemctl set-default graphical.target
 
+# Anaconda vytváří BLS pro obě jádra; nabídku ponech viditelnou.
+mkdir -p /etc/default
+cat >> /etc/default/grub <<'EOF'
+GRUB_ENABLE_BLSCFG=true
+GRUB_DEFAULT=saved
+GRUB_TIMEOUT=8
+GRUB_DISABLE_SUBMENU=true
+EOF
+
 # Obnova ikona keše pro předpřipravené ikony v /usr/share/icons
 gtk-update-icon-cache /usr/share/icons/kora-grey || true
 
@@ -68,10 +77,9 @@ OnlyShowIn=KDE;
 Terminal=false
 EOF
 
-# KIWI vytvořilo liveuser již před config.sh, proto skel zkopírujeme i jemu.
-mkdir -p /home/liveuser/.config
-cp -a /etc/skel/.config/. /home/liveuser/.config/
-chown -R liveuser:liveuser /home/liveuser/.config
+# liveuser vytváří až fujidora-live-setup v zapisovatelné live vrstvě.
+# Instalační základ obsahuje pouze /etc/skel, nikoli testovací účet nebo heslo.
+passwd -l root
 
 # Nastavení systémového jazyka a klávesnice
 echo "LANG=cs_CZ.UTF-8" > /etc/locale.conf

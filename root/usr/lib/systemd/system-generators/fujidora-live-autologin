@@ -30,6 +30,8 @@ EOF
 
 cat > "$output_dir/greetd.service.d/50-live-autologin.conf" <<EOF
 [Unit]
+Requires=fujidora-live-setup.service
+After=fujidora-live-setup.service
 Conflicts=getty@tty1.service
 
 [Service]

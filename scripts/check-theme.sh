@@ -16,12 +16,15 @@ required_files=(
     etc/skel/.config/conky/conky.conf
     etc/skel/.config/kitty/kitty.conf
     etc/skel/.config/kxkbrc
-    etc/calamares/branding/fujidora/branding.desc
+    etc/anaconda/conf.d/90-fujidora.conf
+    usr/share/anaconda/post-scripts/90-fujidora-kernel.ks
+    etc/greetd/regreet.css
+    usr/lib/systemd/system/fujidora-live-setup.service
+    usr/local/libexec/fujidora-live-setup
     etc/skel/.config/autostart/fujidora-live-installer.desktop
     usr/local/bin/fujidora-live-installer
     usr/local/bin/fujidora-installer
-    usr/local/bin/fujidora-installer-askpass
-    usr/local/share/applications/calamares.desktop
+    usr/local/share/applications/fujidora-installer.desktop
     usr/share/applications/fujidora-protondb.desktop
     usr/share/applications/fujidora-anticheat.desktop
 )
@@ -31,8 +34,8 @@ for relative_path in "${required_files[@]}"; do
         exit 1
     fi
 done
-for helper in fujidora-live-installer fujidora-installer fujidora-installer-askpass; do
-    if [[ ! -x "$overlay_dir/usr/local/bin/$helper" ]]; then
+for helper in bin/fujidora-live-installer bin/fujidora-installer libexec/fujidora-live-setup; do
+    if [[ ! -x "$overlay_dir/usr/local/$helper" ]]; then
         echo "Spouštěč instalátoru není spustitelný: $helper" >&2
         exit 1
     fi

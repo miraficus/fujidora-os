@@ -26,7 +26,7 @@ It is tailored for my desktop PC and handheld devices such as the Lenovo Legion 
 
 The exact RPM list is in [`config.xml`](config.xml), and the Flatpak list is in [`config.sh`](config.sh). The HHD repository is configured, but HHD itself is not currently listed as an image package.
 
-Floorp is the default browser for web links. Firefox remains installed as the Anaconda WebUI runtime; its application-menu entry is hidden.
+Floorp is the default browser for web links. The live ISO includes Firefox as the Anaconda WebUI runtime, with its application-menu entry hidden. Installation removes Anaconda and this Firefox runtime from the target system.
 
 ## Links
 

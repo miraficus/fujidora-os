@@ -8,7 +8,7 @@ This file describes implementation details and current validation limits. User-f
 
 The image uses KIWI's `dmsquash` mode with Fedora's `dracut-live`, as used by Fedora's own KIWI live images. The base image can be detected by Anaconda through `/run/rootfsbase` or the dracut live-base device. The ISO includes UEFI boot components as well as the BIOS GRUB packages; both boot paths still need full-image tests after this migration.
 
-Anaconda WebUI (`anaconda-live`, `anaconda-webui`, `anaconda-install-env-deps`) replaces Calamares. The official `/usr/bin/liveinst` handles Polkit and Wayland. Firefox is included for the installer WebUI; it does not replace the bundled Floorp Flatpak. The menu entry and live-only KDE autostart open the installer, but never choose a disk or confirm installation automatically. The installer asks for the account and password for the installed system.
+Anaconda WebUI (`anaconda-live`, `anaconda-webui`, `anaconda-install-env-deps`) replaces Calamares. The official `/usr/bin/liveinst` handles Polkit and Wayland. Firefox is included on the live ISO for the installer WebUI; it does not replace the bundled Floorp Flatpak. The target-only cleanup hook removes Anaconda and Firefox after copying the image to disk. The menu entry and live-only KDE autostart open the installer, but never choose a disk or confirm installation automatically. The installer asks for the account and password for the installed system.
 
 `liveuser` with password `live` is created **at live boot**, after the immutable installation base is mounted. It belongs to `wheel` and inherits `/etc/skel`. It is not baked into the base filesystem that Anaconda copies to disk. A systemd generator supplies live-only Plasma autologin and SSH; installed-system boots receive neither override. The generated greetd TOML is labelled from `/etc/greetd/config.toml` before greetd starts, preserving SELinux enforcing.
 
@@ -105,3 +105,10 @@ Anaconda WebUI 90 retrieves the existing graphical session from `systemctl --use
 ## Anaconda dark appearance
 
 At image configuration time, `config.sh` appends `/usr/share/fujidora/anaconda-dark-user.js` to the vendor `/usr/share/anaconda/firefox-theme/live/user.js`. Anaconda WebUI 90 copies this dedicated profile for each live installer launch. The only preference sets `layout.css.prefers-color-scheme.content-override` to `0` (dark), allowing the existing WebUI dark-theme support to select its own colors. Fedora branding and all font/fallback settings remain unchanged; this does not change Floorp's profile or impose JetBrains Mono on the installer. The visual result requires a runtime check.
+
+
+## Installed target cleanup
+
+`95-fujidora-live-cleanup.ks` runs as an Anaconda `%post` in the installed target, after the kernel selection script. It queries installed RPM names, selects `anaconda`/`anaconda-*` and `firefox`, then runs DNF5 removal with all repositories disabled and `--no-autoremove`. Shared dependencies remain; the ISO's installation source is not modified. Fujidora's custom installer launcher, wrapper and skel autostart entry are removed from the target. An autostart entry already copied into a user's home remains inert because its `TryExec=/usr/bin/liveinst` is no longer available.
+
+The image now includes `hostname` and `net-tools` explicitly. `hostnamectl` and `ip address` remain useful alternatives for host and network information. A successful first installation was reported, but the new target cleanup must still be checked in another installation. The unit test mocks RPM/DNF and confirms command selection and target file cleanup, not real package-solver behavior.

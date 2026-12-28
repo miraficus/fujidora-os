@@ -140,6 +140,8 @@
         <package name="piper"/>
         <package name="gparted"/>
         <package name="htop"/>
+        <package name="hostname"/>
+        <package name="net-tools"/>
         <package name="nano"/>
         <package name="thunderbird"/>
         <package name="qbittorrent"/>

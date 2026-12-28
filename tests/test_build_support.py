@@ -236,6 +236,34 @@ class InstalledKernelTest(unittest.TestCase):
                 self.assertEqual((base / 'log').read_text(), '--set-default=' + str(boot / ('vmlinuz-' + expected)))
 
 
+class InstalledCleanupTest(unittest.TestCase):
+    def test_removes_only_installer_packages_offline_and_cleans_target_launchers(self):
+        snippet = (ROOT/'root/usr/share/anaconda/post-scripts/95-fujidora-live-cleanup.ks').read_text()
+        body = snippet.split('%post --interpreter=/bin/bash --erroronfail\n', 1)[1].split('%end', 1)[0]
+        for package_list, failure in [('anaconda\nanaconda-live\nanaconda-core\nanaconda-webui\nfirefox\nsteam\nkernel-cachyos\nplasma-desktop\n', False), ('steam\nkernel-cachyos\n', False), ('anaconda-live\nfirefox\n', True)]:
+            with tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                bindir = base/'bin'
+                bindir.mkdir()
+                executable(bindir/'rpm', '#!/usr/bin/python3\nimport os\nprint(os.environ["TEST_PACKAGES"],end="")\n')
+                executable(bindir/'dnf5', '#!/usr/bin/python3\nimport json,os,sys\nopen(os.environ["TEST_DNF_LOG"],"w").write(json.dumps(sys.argv[1:]))\nsys.exit(int(os.environ["TEST_DNF_FAILURE"]))\n')
+                target = base/'target'
+                launcher = target/'usr/local/share/applications/fujidora-installer.desktop'
+                launcher.parent.mkdir(parents=True)
+                launcher.write_text('fixture')
+                script = executable(base/'cleanup', '#!/bin/bash\n'+body.replace('/usr/local/', str(target/'usr/local')+'/').replace('/etc/skel/', str(target/'etc/skel')+'/'))
+                env = dict(os.environ, PATH=str(bindir)+':'+os.environ['PATH'], TEST_PACKAGES=package_list, TEST_DNF_LOG=str(base/'dnf-log'), TEST_DNF_FAILURE=str(int(failure)))
+                result = subprocess.run([str(script)], env=env)
+                self.assertEqual(result.returncode, int(failure))
+                self.assertEqual(launcher.exists(), failure)
+                if 'anaconda' in package_list:
+                    args = json.loads((base/'dnf-log').read_text())
+                    self.assertEqual(args[:4], ['-y', '--disable-repo=*', 'remove', '--no-autoremove'])
+                    self.assertEqual(set(args[4:]), {p for p in package_list.splitlines() if p.startswith('anaconda') or p == 'firefox'})
+                else:
+                    self.assertFalse((base/'dnf-log').exists())
+
+
 class LocalWrapperTest(unittest.TestCase):
     def test_rootful_podman_and_paths_with_spaces(self):
         with tempfile.TemporaryDirectory(prefix='fujidora test ') as directory:

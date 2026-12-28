@@ -4,6 +4,13 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Installed system cleanup and tools
+
+- Add an Anaconda target-only post-install script to remove installed Anaconda packages and its Firefox runtime, keeping shared dependencies and disabling repositories for the removal transaction. Remove Fujidora's installer launcher files from the target as well; retain the installer on the live ISO.
+- Include `hostname` and `net-tools` for the requested `hostname` and `ifconfig` commands.
+- The user completed an installation to a virtual disk. Steam eventually opened and started its client updates; the reported slow initial start does not yet establish a recurring launch issue.
+- Cleanup checks use mocked RPM/DNF commands; an actual installation from the next ISO is still needed to verify the removal transaction.
+
 ### Installer appearance
 
 - Request the built-in Anaconda WebUI dark color scheme through its dedicated live Firefox profile. Append one preference to the vendor profile rather than replacing it.

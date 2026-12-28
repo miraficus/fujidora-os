@@ -19,6 +19,7 @@ required_files=(
     usr/share/fujidora/anaconda-dark-user.js
     etc/anaconda/conf.d/90-fujidora.conf
     usr/share/anaconda/post-scripts/90-fujidora-kernel.ks
+    usr/share/anaconda/post-scripts/95-fujidora-live-cleanup.ks
     etc/greetd/regreet.css
     usr/lib/systemd/system/fujidora-live-setup.service
     usr/local/libexec/fujidora-live-setup

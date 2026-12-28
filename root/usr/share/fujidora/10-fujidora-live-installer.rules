@@ -1,0 +1,8 @@
+// Installed into /etc/polkit-1/rules.d only by the live boot setup.
+// This source file is not itself loaded by Polkit in an installed system.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.fedoraproject.pkexec.liveinst" &&
+        subject.user === "liveuser" && subject.local === true) {
+        return polkit.Result.YES;
+    }
+});

@@ -4,6 +4,12 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Live desktop fixes
+
+- Create a Polkit installer-only exception at live boot for local `liveuser` sessions. Do not copy the active rule into the installation base; keep authentication for other users, remote sessions and other privileged actions.
+- Use Conky's desktop layer-shell role while retaining `top_left` alignment and 30-pixel margins. This addresses the reported centered widget; the position still needs confirmation in Plasma.
+- The first local build now completes and produces the padded ISO and SHA256. The user confirmed live Plasma starts; full installation and UEFI/Secure Boot remain unverified.
+
 ### Build fix
 
 - Place the local Podman build workspace on an anonymous disk-backed `/var/tmp` volume. The supplied build log passed RPM installation but failed copying the root overlay because the container filesystem rejected `security.selinux` extended attributes (`rsync` exit 23).

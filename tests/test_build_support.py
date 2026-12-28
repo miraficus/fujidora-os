@@ -174,14 +174,22 @@ class LiveBootTest(unittest.TestCase):
         commands = {
             'id': 'exit 1\n',
             'useradd': 'printf "useradd %s\\n" "$*" >> "$TEST_LOG"\n',
+            'install': 'printf "install live rule\\n" >> "$TEST_LOG"\n',
+            'restorecon': 'printf "restorecon live rule\\n" >> "$TEST_LOG"\n',
             'chpasswd': 'read -r credentials\nprintf "chpasswd called\\n" >> "$TEST_LOG"\n',
         }
-        self.assertEqual(self.run_script(path, 'root=UUID=abc', commands)[0], '')
+        for cmdline in ['', 'root=UUID=abc', 'rd.live.image', 'root=live:CDLABEL=CDROM', 'rd.live.image=0 root=live:CDLABEL=CDROM']:
+            self.assertEqual(self.run_script(path, cmdline, commands)[0], '')
         live = 'rd.live.image root=live:CDLABEL=CDROM'
         log = self.run_script(path, live, commands)[0]
         self.assertIn('--groups wheel', log)
         self.assertIn('chpasswd called', log)
-        self.assertEqual(self.run_script(path, live, dict(commands, id='exit 0\n'))[0], '')
+        self.assertIn('install live rule', log)
+        self.assertIn('restorecon live rule', log)
+        existing_log = self.run_script(path, live, dict(commands, id='exit 0\n'))[0]
+        self.assertNotIn('chpasswd called', existing_log)
+        self.assertNotIn('useradd', existing_log)
+        self.assertIn('install live rule', existing_log)
 
 
 class InstalledKernelTest(unittest.TestCase):

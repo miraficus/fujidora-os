@@ -77,3 +77,12 @@ For an RPM-tooling integration check, `bash tests/test-rpm-signing.sh` builds a 
 ## Host repository comparison (2026-12-28)
 
 The supplied host inventory identifies Fedora 45. Its enabled CachyOS repository uses the same Fedora 45 URL as `config.xml`. The old mystical-devil ReGreet repository is disabled on the host and absent from Fujidora's build description. RPM Fusion Steam is disabled on the host but explicitly configured for the image's Steam package. Host enabled/disabled states are not copied into the container or the clean KIWI image root.
+
+
+## Live installer authorization and Conky placement
+
+The live boot setup copies `/usr/share/fujidora/10-fujidora-live-installer.rules` into `/etc/polkit-1/rules.d/` and restores its SELinux label. It permits only `org.fedoraproject.pkexec.liveinst` for local `liveuser` sessions. The installed base contains the inert source file, not the active rule. Existing live boot flag guards prevent activation on an ordinary disk boot. Other privileged operations retain their existing policy.
+
+The reported live ISO uses Conky 1.24.2. In that version `own_window_type = 'normal'` selects a compositor-positioned xdg-shell window. The configuration now selects `desktop`, retaining `alignment = 'top_left'` and 30-pixel gaps. Newer-only options such as `own_window_namespace` are deliberately omitted. The resulting appearance must still be checked in the VM.
+
+Validation: `python3 -m unittest discover -s tests -v` and `node tests/test-live-installer-policy.js` pass. The latter checks action/user/local-session boundaries and that the active rule is absent from the source image root. These checks do not replace a real Polkit/Plasma runtime test.

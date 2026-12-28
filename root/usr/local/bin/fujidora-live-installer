@@ -14,4 +14,6 @@ case "$cmdline" in
 esac
 
 # Použij stejný spouštěč při automatickém i ručním otevření instalátoru.
-exec /usr/local/bin/fujidora-installer
+log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/fujidora"
+mkdir -p "$log_dir"
+exec /usr/local/bin/fujidora-installer >"$log_dir/installer-autostart.log" 2>&1

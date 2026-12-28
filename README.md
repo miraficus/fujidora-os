@@ -21,10 +21,12 @@ It is tailored for my desktop PC and handheld devices such as the Lenovo Legion 
 | Native gaming | Steam, Lutris, MangoHud, GameMode, gamescope |
 | Gaming Flatpaks | Heroic Games Launcher, Prism Launcher, Protontricks, ProtonUp-Qt |
 | Browser and communication | Floorp and Discord (Flatpak), Thunderbird |
-| KDE applications | Dolphin, Discover, Gwenview, Okular, Ark, Spectacle, Kamoso, KCalc, KDE Connect, KolourPaint |
+| KDE applications | Dolphin, Discover, Gwenview, Okular, Ark, Spectacle, Kamoso, KCalc, KDE Connect, KolourPaint, Plasma System Monitor |
 | Utilities | Kitty, Fastfetch, Conky, FileZilla, OpenRGB, Piper, GParted, htop, nano, VLC, qBittorrent, VSCodium |
 
 The exact RPM list is in [`config.xml`](config.xml), and the Flatpak list is in [`config.sh`](config.sh). The HHD repository is configured, but HHD itself is not currently listed as an image package.
+
+Floorp is the default browser for web links. Firefox remains installed as the Anaconda WebUI runtime; its application-menu entry is hidden.
 
 ## Links
 

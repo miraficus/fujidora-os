@@ -86,3 +86,10 @@ The live boot setup copies `/usr/share/fujidora/10-fujidora-live-installer.rules
 The reported live ISO uses Conky 1.24.2. In that version `own_window_type = 'normal'` selects a compositor-positioned xdg-shell window. The configuration now selects `desktop`, retaining `alignment = 'top_left'` and 30-pixel gaps. Newer-only options such as `own_window_namespace` are deliberately omitted. The resulting appearance must still be checked in the VM.
 
 Validation: `python3 -m unittest discover -s tests -v` and `node tests/test-live-installer-policy.js` pass. The latter checks action/user/local-session boundaries and that the active rule is absent from the source image root. These checks do not replace a real Polkit/Plasma runtime test.
+
+
+## Opaque windows and preferred browser
+
+The active Monochrome Kvantum configuration disables translucent windows, opacity reduction, blur and transparent Dolphin views. The bundled alternate theme variants remain available. Floorp is the default HTTP/HTTPS/HTML application through the user `mimeapps.list`. A user-local desktop override hides Firefox's launcher, while its RPM stays available to Anaconda WebUI. A one-time Plasma update replaces the initial Firefox panel pin without resetting unrelated launchers. `plasma-systemmonitor` is included explicitly.
+
+Live installer autostart output is written to `${XDG_CACHE_HOME:-$HOME/.cache}/fujidora/installer-autostart.log`. For diagnosis in a graphical VM terminal, run `/usr/local/bin/fujidora-installer 2>&1 | tee /tmp/fujidora-installer.log`, then inspect `/tmp/anaconda.log`, `/tmp/program.log` and the current journal. Do not infer the cause of an installer exit from the authentication dialog alone. Fedora 45 currently ships Anaconda WebUI 90; opener subpackages present only in newer Fedora versions must not be added blindly.

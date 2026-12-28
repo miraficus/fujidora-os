@@ -148,6 +148,7 @@
         
         <!-- KDE DESKTOP APLIKACE -->
         <package name="plasma-discover"/>
+        <package name="plasma-systemmonitor"/>
         <package name="plasma-discover-packagekit"/>
         <package name="plasma-discover-flatpak"/>
         <package name="kvantum"/>

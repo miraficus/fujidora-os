@@ -4,6 +4,13 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Desktop defaults
+
+- Disable Monochrome Kvantum window translucency, window opacity reduction and transparent Dolphin views.
+- Include `plasma-systemmonitor` and set Floorp as the default HTTP/HTTPS/HTML browser. Hide Firefox's user-facing launcher while retaining the native Firefox runtime used by Anaconda WebUI.
+- Replace default Firefox task-manager pins with Floorp through a one-time Plasma update.
+- Save live installer autostart output to `~/.cache/fujidora/installer-autostart.log`. The reported failure after password entry is still under investigation; a runtime log is required before claiming a fix.
+
 ### Live desktop fixes
 
 - Create a Polkit installer-only exception at live boot for local `liveuser` sessions. Do not copy the active rule into the installation base; keep authentication for other users, remote sessions and other privileged actions.

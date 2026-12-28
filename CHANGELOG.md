@@ -4,6 +4,11 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Keyboard default
+
+- Set Plasma's `Keyboard/NumLock=0` in the skel `kcminputrc`, enabling Num Lock when new live and installed users start Plasma. Existing accounts can apply the same preference with `kwriteconfig6`.
+- The user confirmed ordinary Steam startup after the PipeWire repair. QEMU now exposes an ALSA analog output; audible playback still needs confirmation.
+
 ### Audio server
 
 - Include the main `pipewire` RPM explicitly alongside WirePlumber, PipeWire ALSA and PulseAudio compatibility. The VM reported `pipewire.service` missing; the core package was absent from the explicit package list.

@@ -121,3 +121,8 @@ The installed VM reported `pipewire.service` missing. The original package list 
 The Steam failure is a SIGSEGV in runtime `libpulsecommon-16.1.so`, seen repeatedly with software, virgl and Venus rendering. The user confirmed startup with `PULSE_RUNTIME_PATH=/nonexistent`, isolating the audio initialization path; this workaround is not included in the image because it can disable sound. The missing audio-service package is fixed, but ordinary Steam startup still requires a user-side runtime retest. Service commands inside the graphical account use `systemctl --user` without sudo.
 
 The QEMU tests separately confirmed OpenGL virgl and Vulkan Venus on the host's RX 9070 XT. These are VM launch settings, not a requirement to disable Steam GPU acceleration on installed hardware.
+
+
+## Num Lock default
+
+`/etc/skel/.config/kcminputrc` contains `[Keyboard]` / `NumLock=0`, which selects enabled Num Lock on Plasma startup. New live and installed accounts inherit it. Existing accounts can run `kwriteconfig6 --file kcminputrc --group Keyboard --key NumLock 0` and log out/in to apply the startup preference. Other mouse/keyboard settings and the separate Czech-layout configuration are not overwritten.

@@ -4,6 +4,11 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Live session
+
+- Disable automatic screen locking, locking after resume and locking at login only for the runtime-created `liveuser` profile. Keep installed-user defaults in `/etc/skel` unchanged.
+- Register the current graphical display in the user's systemd environment before calling Fedora's `liveinst`. The reported Anaconda WebUI 90 error fell back to a missing root Wayland socket; this integration change still requires a VM retest.
+
 ### Desktop defaults
 
 - Disable Monochrome Kvantum window translucency, window opacity reduction and transparent Dolphin views.

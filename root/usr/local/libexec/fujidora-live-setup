@@ -13,3 +13,9 @@ fi
 install -D -m 0644 /usr/share/fujidora/10-fujidora-live-installer.rules \
     /etc/polkit-1/rules.d/10-fujidora-live-installer.rules
 restorecon /etc/polkit-1/rules.d/10-fujidora-live-installer.rules
+
+# Uprav jen dočasný live profil před startem Plasmy, nikoli /etc/skel.
+for key in Autolock LockOnResume LockOnStart; do
+    runuser -u liveuser -- /usr/bin/kwriteconfig6 --file kscreenlockerrc \
+        --group Daemon --key "$key" --type bool false
+done

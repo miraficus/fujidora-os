@@ -175,6 +175,7 @@ class LiveBootTest(unittest.TestCase):
             'id': 'exit 1\n',
             'useradd': 'printf "useradd %s\\n" "$*" >> "$TEST_LOG"\n',
             'install': 'printf "install live rule\\n" >> "$TEST_LOG"\n',
+            'runuser': 'printf "runuser %s\\n" "$*" >> "$TEST_LOG"\n',
             'restorecon': 'printf "restorecon live rule\\n" >> "$TEST_LOG"\n',
             'chpasswd': 'read -r credentials\nprintf "chpasswd called\\n" >> "$TEST_LOG"\n',
         }
@@ -186,10 +187,33 @@ class LiveBootTest(unittest.TestCase):
         self.assertIn('chpasswd called', log)
         self.assertIn('install live rule', log)
         self.assertIn('restorecon live rule', log)
+        for key in ['Autolock', 'LockOnResume', 'LockOnStart']:
+            self.assertIn('--key ' + key + ' --type bool false', log)
+        self.assertFalse((ROOT/'root/etc/skel/.config/kscreenlockerrc').exists())
         existing_log = self.run_script(path, live, dict(commands, id='exit 0\n'))[0]
         self.assertNotIn('chpasswd called', existing_log)
         self.assertNotIn('useradd', existing_log)
         self.assertIn('install live rule', existing_log)
+
+
+class InstallerSessionTest(unittest.TestCase):
+    def test_imports_display_before_liveinst_and_preserves_arguments(self):
+        for cmdline in ['root=UUID=installed', 'rd.live.image root=live:CDLABEL=CDROM']:
+            with tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                (base/'cmdline').write_text(cmdline)
+                executable(base/'systemctl', '#!/bin/sh\nprintf "systemctl %s\\n" "$*" >> "$TEST_LOG"\n')
+                liveinst = executable(base/'liveinst', '#!/bin/sh\nprintf "liveinst %s\\n" "$*" >> "$TEST_LOG"\n')
+                source = (ROOT/'root/usr/local/bin/fujidora-installer').read_text()
+                script = executable(base/'launcher', source.replace('/proc/cmdline', str(base/'cmdline')).replace('/usr/bin/liveinst', str(liveinst)))
+                env = dict(os.environ, PATH=str(base)+':'+os.environ['PATH'], WAYLAND_DISPLAY='wayland-0', XDG_RUNTIME_DIR='/run/user/1000', TEST_LOG=str(base/'log'))
+                env.pop('DISPLAY', None)
+                subprocess.run([str(script), '--test-argument'], env=env, check=True)
+                log = (base/'log').read_text() if (base/'log').exists() else ''
+                if 'rd.live.image' in cmdline:
+                    self.assertEqual(log.splitlines(), ['systemctl --user import-environment WAYLAND_DISPLAY XDG_RUNTIME_DIR', 'liveinst --test-argument'])
+                else:
+                    self.assertEqual(log, '')
 
 
 class InstalledKernelTest(unittest.TestCase):

@@ -93,3 +93,10 @@ Validation: `python3 -m unittest discover -s tests -v` and `node tests/test-live
 The active Monochrome Kvantum configuration disables translucent windows, opacity reduction, blur and transparent Dolphin views. The bundled alternate theme variants remain available. Floorp is the default HTTP/HTTPS/HTML application through the user `mimeapps.list`. A user-local desktop override hides Firefox's launcher, while its RPM stays available to Anaconda WebUI. A one-time Plasma update replaces the initial Firefox panel pin without resetting unrelated launchers. `plasma-systemmonitor` is included explicitly.
 
 Live installer autostart output is written to `${XDG_CACHE_HOME:-$HOME/.cache}/fujidora/installer-autostart.log`. For diagnosis in a graphical VM terminal, run `/usr/local/bin/fujidora-installer 2>&1 | tee /tmp/fujidora-installer.log`, then inspect `/tmp/anaconda.log`, `/tmp/program.log` and the current journal. Do not infer the cause of an installer exit from the authentication dialog alone. Fedora 45 currently ships Anaconda WebUI 90; opener subpackages present only in newer Fedora versions must not be added blindly.
+
+
+## Live screen locking and installer session environment
+
+The live boot setup writes `Autolock=false`, `LockOnResume=false` and `LockOnStart=false` in `liveuser`'s `kscreenlockerrc` through `runuser` and `kwriteconfig6`, before greetd starts Plasma. It does not change `/etc/skel`, so installation accounts keep ordinary lock defaults.
+
+Anaconda WebUI 90 retrieves the existing graphical session from `systemctl --user show-environment` after privilege elevation. The Fujidora installer launcher now imports `WAYLAND_DISPLAY`/`XDG_RUNTIME_DIR` and, when present, `DISPLAY` before invoking `/usr/bin/liveinst`. This addresses the missing-display environment path, but the screenshot alone does not establish why that environment was missing. The accessibility-bus `Permission denied` also needs a runtime journal/SELinux check if it persists. Do not create a synthetic root Wayland socket or weaken socket permissions as a workaround.

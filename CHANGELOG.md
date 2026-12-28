@@ -4,6 +4,13 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Audio server
+
+- Include the main `pipewire` RPM explicitly alongside WirePlumber, PipeWire ALSA and PulseAudio compatibility. The VM reported `pipewire.service` missing; the core package was absent from the explicit package list.
+- Enable the PipeWire and PulseAudio user sockets plus WirePlumber globally in the image so live and installed accounts receive the same audio service defaults.
+- Include `pulseaudio-utils` (`pactl`) and `util-linux-script` (`script`) for audio diagnosis and terminal logging.
+- Steam's core dumps identify SIGSEGV in runtime `libpulsecommon-16.1.so`. It starts with `PULSE_RUNTIME_PATH=/nonexistent`; normal startup after installing the missing server still needs verification. No audio-disabling environment override is made permanent.
+
 ### Installed system cleanup and tools
 
 - Add an Anaconda target-only post-install script to remove installed Anaconda packages and its Firefox runtime, keeping shared dependencies and disabling repositories for the removal transaction. Remove Fujidora's installer launcher files from the target as well; retain the installer on the live ISO.

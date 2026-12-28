@@ -6,6 +6,10 @@ systemctl disable sddm.service
 systemctl enable --force greetd.service
 systemctl set-default graphical.target
 
+# Uživatelský zvukový server musí být připravený pro každý nový účet.
+# --global vytvoří výchozí vazby uživatelských jednotek v obrazu, nic nespouští.
+systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service
+
 # Anaconda vytváří BLS pro obě jádra; nabídku ponech viditelnou.
 mkdir -p /etc/default
 cat >> /etc/default/grub <<'EOF'

@@ -89,8 +89,10 @@
         <package name="plasma-pa"/>
         <package name="power-profiles-daemon"/>
         <package name="wireplumber"/>
+        <package name="pipewire"/>
         <package name="pipewire-alsa"/>
         <package name="pipewire-pulseaudio"/>
+        <package name="pulseaudio-utils"/>
         <package name="flatpak"/>
         <package name="flatseal"/>
         <package name="sddm"/>
@@ -142,6 +144,7 @@
         <package name="htop"/>
         <package name="hostname"/>
         <package name="net-tools"/>
+        <package name="util-linux-script"/>
         <package name="nano"/>
         <package name="thunderbird"/>
         <package name="qbittorrent"/>

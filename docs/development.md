@@ -112,3 +112,12 @@ At image configuration time, `config.sh` appends `/usr/share/fujidora/anaconda-d
 `95-fujidora-live-cleanup.ks` runs as an Anaconda `%post` in the installed target, after the kernel selection script. It queries installed RPM names, selects `anaconda`/`anaconda-*` and `firefox`, then runs DNF5 removal with all repositories disabled and `--no-autoremove`. Shared dependencies remain; the ISO's installation source is not modified. Fujidora's custom installer launcher, wrapper and skel autostart entry are removed from the target. An autostart entry already copied into a user's home remains inert because its `TryExec=/usr/bin/liveinst` is no longer available.
 
 The image now includes `hostname` and `net-tools` explicitly. `hostnamectl` and `ip address` remain useful alternatives for host and network information. A successful first installation was reported, but the new target cleanup must still be checked in another installation. The unit test mocks RPM/DNF and confirms command selection and target file cleanup, not real package-solver behavior.
+
+
+## PipeWire and Steam startup
+
+The installed VM reported `pipewire.service` missing. The original package list named `pipewire-alsa`, `pipewire-pulseaudio` and `wireplumber`, but not the main `pipewire` package supplying `pipewire.service` and `pipewire.socket`. PipeWire is now explicit, and `config.sh` enables `pipewire.socket`, `pipewire-pulse.socket` and `wireplumber.service` with `systemctl --global` for future user sessions. `pulseaudio-utils` supplies `pactl`; `util-linux-script` supplies `script` for terminal recording.
+
+The Steam failure is a SIGSEGV in runtime `libpulsecommon-16.1.so`, seen repeatedly with software, virgl and Venus rendering. The user confirmed startup with `PULSE_RUNTIME_PATH=/nonexistent`, isolating the audio initialization path; this workaround is not included in the image because it can disable sound. The missing audio-service package is fixed, but ordinary Steam startup still requires a user-side runtime retest. Service commands inside the graphical account use `systemctl --user` without sudo.
+
+The QEMU tests separately confirmed OpenGL virgl and Vulkan Venus on the host's RX 9070 XT. These are VM launch settings, not a requirement to disable Steam GPU acceleration on installed hardware.

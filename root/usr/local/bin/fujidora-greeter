@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+export LANG=cs_CZ.UTF-8
+export XKB_DEFAULT_LAYOUT=cz
+export XCURSOR_THEME=breeze_cursors
+export XCURSOR_SIZE=24
+
+# Work around virtual DRM cursor-plane rendering without affecting user sessions.
+if systemd-detect-virt --vm --quiet; then
+    export WLR_NO_HARDWARE_CURSORS=1
+fi
+
+exec dbus-run-session -- cage -s -mlast -d -- regreet-miraficus \
+    --config /etc/greetd/regreet.toml --style /etc/greetd/regreet.css

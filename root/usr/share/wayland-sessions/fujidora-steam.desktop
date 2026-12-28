@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Steam Game Mode
+Name[cs]=Steam Game Mode
+Comment=Steam Big Picture in a standalone Gamescope session
+Comment[cs]=Steam Big Picture v samostatné relaci Gamescope
+Exec=/usr/local/bin/fujidora-steam-session
+TryExec=/usr/bin/gamescope
+DesktopNames=gamescope;

@@ -264,6 +264,39 @@ class InstalledCleanupTest(unittest.TestCase):
                     self.assertFalse((base/'dnf-log').exists())
 
 
+class LoginSessionsTest(unittest.TestCase):
+    def test_vm_cursor_override_is_limited_to_greeter(self):
+        for virtual_machine in [True, False]:
+            with tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                executable(base/'systemd-detect-virt', '#!/bin/sh\nexit '+str(0 if virtual_machine else 1)+'\n')
+                executable(base/'dbus-run-session', '#!/usr/bin/python3\nimport os,json,sys\nopen(os.environ["TEST_LOG"],"w").write(json.dumps({"args":sys.argv[1:],"cursor":os.getenv("WLR_NO_HARDWARE_CURSORS"),"theme":os.getenv("XCURSOR_THEME")}))\n')
+                env = dict(os.environ, PATH=str(base)+':'+os.environ['PATH'], TEST_LOG=str(base/'log'))
+                env.pop('WLR_NO_HARDWARE_CURSORS', None)
+                subprocess.run([str(ROOT/'root/usr/local/bin/fujidora-greeter')], env=env, check=True)
+                result = json.loads((base/'log').read_text())
+                self.assertEqual(result['cursor'], '1' if virtual_machine else None)
+                self.assertEqual(result['theme'], 'breeze_cursors')
+                self.assertEqual(result['args'][:6], ['--', 'cage', '-s', '-mlast', '-d', '--'])
+                self.assertIn('regreet-miraficus', result['args'])
+
+    def test_standalone_game_session_clears_nested_display_and_keeps_exit_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            executable(base/'gamescope', '#!/bin/sh\nexit 0\n')
+            executable(base/'steam', '#!/bin/sh\nexit 0\n')
+            executable(base/'dbus-run-session', '#!/usr/bin/python3\nimport os,json,sys\nopen(os.environ["TEST_LOG"],"w").write(json.dumps({"args":sys.argv[1:],"display":os.getenv("DISPLAY"),"wayland":os.getenv("WAYLAND_DISPLAY"),"desktop":os.getenv("XDG_CURRENT_DESKTOP")}))\nsys.exit(42)\n')
+            env = dict(os.environ, PATH=str(base)+':'+os.environ['PATH'], TEST_LOG=str(base/'log'), XDG_STATE_HOME=str(base/'state'), DISPLAY=':old', WAYLAND_DISPLAY='old-wayland')
+            result = subprocess.run([str(ROOT/'root/usr/local/bin/fujidora-steam-session')], env=env)
+            self.assertEqual(result.returncode, 42)
+            invocation = json.loads((base/'log').read_text())
+            self.assertEqual(invocation['args'], ['--', 'gamescope', '--backend', 'drm', '-e', '--', 'steam', '-gamepadui'])
+            self.assertIsNone(invocation['display'])
+            self.assertIsNone(invocation['wayland'])
+            self.assertEqual(invocation['desktop'], 'gamescope')
+            self.assertTrue((base/'state/fujidora/steam-session.log').is_file())
+
+
 class LocalWrapperTest(unittest.TestCase):
     def test_rootful_podman_and_paths_with_spaces(self):
         with tempfile.TemporaryDirectory(prefix='fujidora test ') as directory:

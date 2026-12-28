@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+for program in dbus-run-session gamescope steam; do
+    command -v "$program" >/dev/null 2>&1 || {
+        echo "Steam Game Mode: missing $program" >&2
+        exit 127
+    }
+done
+
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=gamescope
+export XDG_CURRENT_DESKTOP=gamescope
+# The login session owns DRM; it must not nest in a previous desktop display.
+unset DISPLAY WAYLAND_DISPLAY
+
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/fujidora"
+mkdir -p "$log_dir"
+exec dbus-run-session -- gamescope --backend drm -e -- steam -gamepadui \
+    >"$log_dir/steam-session.log" 2>&1

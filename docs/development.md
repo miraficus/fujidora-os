@@ -126,3 +126,12 @@ The QEMU tests separately confirmed OpenGL virgl and Vulkan Venus on the host's 
 ## Num Lock default
 
 `/etc/skel/.config/kcminputrc` contains `[Keyboard]` / `NumLock=0`, which selects enabled Num Lock on Plasma startup. New live and installed accounts inherit it. Existing accounts can run `kwriteconfig6 --file kcminputrc --group Keyboard --key NumLock 0` and log out/in to apply the startup preference. Other mouse/keyboard settings and the separate Czech-layout configuration are not overwritten.
+
+
+## ReGreet VM cursor and Steam Game Mode
+
+The default greetd session invokes `/usr/local/bin/fujidora-greeter`. It keeps the Czech locale/layout and pinned GTK ReGreet configuration. On virtual machines detected by `systemd-detect-virt --vm`, it sets `WLR_NO_HARDWARE_CURSORS=1` for Cage's wlroots cursor rendering. Physical systems do not receive that override, and neither do the separately launched Plasma/Gamescope user sessions. The reported upside-down cursor/hit-position issue has not yet been retested with this workaround. If pointer movement itself remains offset, test a QEMU `-device qemu-xhci -device usb-tablet` absolute pointing device as a separate input check.
+
+`/usr/share/wayland-sessions/fujidora-steam.desktop` advertises Steam Game Mode to ReGreet. The launcher exports a Gamescope Wayland desktop identity and executes `dbus-run-session -- gamescope --backend drm -e -- steam -gamepadui`, relying on the normal PipeWire audio services. It is intended for selection at login, after leaving Plasma; a second Steam instance in an existing desktop must be closed first. Output is written to `${XDG_STATE_HOME:-$HOME/.local/state}/fujidora/steam-session.log`. Exiting Steam is intended to end Gamescope and return to the greeter; session lifecycle and rendering require a VM/hardware test. This is a standalone Big Picture session, not a complete SteamOS services/quick-settings implementation.
+
+The step-by-step [existing VM session test](test-sessions.md) copies just these files through SSH, without rebuilding an ISO.

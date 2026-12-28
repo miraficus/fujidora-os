@@ -21,6 +21,9 @@ required_files=(
     etc/anaconda/conf.d/90-fujidora.conf
     usr/share/anaconda/post-scripts/90-fujidora-kernel.ks
     usr/share/anaconda/post-scripts/95-fujidora-live-cleanup.ks
+    usr/local/bin/fujidora-greeter
+    usr/local/bin/fujidora-steam-session
+    usr/share/wayland-sessions/fujidora-steam.desktop
     etc/greetd/regreet.css
     usr/lib/systemd/system/fujidora-live-setup.service
     usr/local/libexec/fujidora-live-setup
@@ -37,9 +40,9 @@ for relative_path in "${required_files[@]}"; do
         exit 1
     fi
 done
-for helper in bin/fujidora-live-installer bin/fujidora-installer libexec/fujidora-live-setup; do
+for helper in bin/fujidora-greeter bin/fujidora-steam-session bin/fujidora-live-installer bin/fujidora-installer libexec/fujidora-live-setup; do
     if [[ ! -x "$overlay_dir/usr/local/$helper" ]]; then
-        echo "Spouštěč instalátoru není spustitelný: $helper" >&2
+        echo "Pomocný spouštěč není spustitelný: $helper" >&2
         exit 1
     fi
 done

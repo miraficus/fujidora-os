@@ -4,6 +4,13 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Login and game session
+
+- Add a `Steam Game Mode` Wayland session entry and launcher using the already included Gamescope and Steam packages. The session runs Steam Big Picture on Gamescope's DRM backend and saves output in `~/.local/state/fujidora/steam-session.log`.
+- Move the ReGreet command into a launcher that selects the Breeze cursor theme and requests software cursors only when a VM is detected. This targets the reported rotated/misaligned greeter cursor without changing desktop/game-session cursor settings.
+- The VM cursor workaround and the standalone game session still require a real login test; the game session does not claim all SteamOS device-management features.
+- The user confirmed audible playback through QEMU's virtual HDA output after the PipeWire repair.
+
 ### Keyboard default
 
 - Set Plasma's `Keyboard/NumLock=0` in the skel `kcminputrc`, enabling Num Lock when new live and installed users start Plasma. Existing accounts can apply the same preference with `kwriteconfig6`.

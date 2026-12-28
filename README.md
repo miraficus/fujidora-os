@@ -8,6 +8,7 @@ It is tailored for my desktop PC and handheld devices such as the Lenovo Legion 
 
 - **Base:** Fedora 45, with the regular CachyOS kernel as the primary kernel. The official Fedora kernel is included as a backup and for compatibility testing.
 - **Desktop:** KDE Plasma on Wayland, with Monochrome, Kora Grey icons, Kvantum and the Fuji wallpaper.
+- **Gaming session:** Steam Game Mode (standalone Gamescope + Steam Big Picture), selectable in ReGreet.
 - **Audio:** PipeWire with WirePlumber, ALSA and PulseAudio application compatibility.
 - **Login screen:** greetd with my [GTK ReGreet fork](https://github.com/miraficus/ReGreet). The experimental Qt version is not used.
 - **Desktop defaults:** JetBrains Mono fonts, Kitty terminal, Czech keyboard layout and Conky.

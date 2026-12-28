@@ -4,6 +4,12 @@ Development history of Fujidora. These entries describe repository changes, not 
 
 ## Unreleased
 
+### Installer appearance
+
+- Request the built-in Anaconda WebUI dark color scheme through its dedicated live Firefox profile. Append one preference to the vendor profile rather than replacing it.
+- Preserve Fedora's branding, translations and default font/fallback configuration. No custom font or contrast-reducing CSS overrides are applied.
+- The user confirmed Anaconda opens after importing the existing Wayland display environment. The dark appearance still needs a VM check.
+
 ### Live session
 
 - Disable automatic screen locking, locking after resume and locking at login only for the runtime-created `liveuser` profile. Keep installed-user defaults in `/etc/skel` unchanged.

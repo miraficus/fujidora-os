@@ -15,6 +15,15 @@ GRUB_TIMEOUT=8
 GRUB_DISABLE_SUBMENU=true
 EOF
 
+# Anaconda WebUI má vlastní profil Firefoxu; použij její vestavěný tmavý režim.
+# Doplň jen barevnou preferenci do původního profilu, včetně původních písem.
+anaconda_profile=/usr/share/anaconda/firefox-theme/live/user.js
+if [[ ! -f "$anaconda_profile" ]]; then
+    echo "Chybí live profil Anaconda WebUI: $anaconda_profile" >&2
+    exit 1
+fi
+cat /usr/share/fujidora/anaconda-dark-user.js >> "$anaconda_profile"
+
 # Obnova ikona keše pro předpřipravené ikony v /usr/share/icons
 gtk-update-icon-cache /usr/share/icons/kora-grey || true
 

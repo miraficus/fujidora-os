@@ -100,3 +100,8 @@ Live installer autostart output is written to `${XDG_CACHE_HOME:-$HOME/.cache}/f
 The live boot setup writes `Autolock=false`, `LockOnResume=false` and `LockOnStart=false` in `liveuser`'s `kscreenlockerrc` through `runuser` and `kwriteconfig6`, before greetd starts Plasma. It does not change `/etc/skel`, so installation accounts keep ordinary lock defaults.
 
 Anaconda WebUI 90 retrieves the existing graphical session from `systemctl --user show-environment` after privilege elevation. The Fujidora installer launcher now imports `WAYLAND_DISPLAY`/`XDG_RUNTIME_DIR` and, when present, `DISPLAY` before invoking `/usr/bin/liveinst`. This addresses the missing-display environment path, but the screenshot alone does not establish why that environment was missing. The accessibility-bus `Permission denied` also needs a runtime journal/SELinux check if it persists. Do not create a synthetic root Wayland socket or weaken socket permissions as a workaround.
+
+
+## Anaconda dark appearance
+
+At image configuration time, `config.sh` appends `/usr/share/fujidora/anaconda-dark-user.js` to the vendor `/usr/share/anaconda/firefox-theme/live/user.js`. Anaconda WebUI 90 copies this dedicated profile for each live installer launch. The only preference sets `layout.css.prefers-color-scheme.content-override` to `0` (dark), allowing the existing WebUI dark-theme support to select its own colors. Fedora branding and all font/fallback settings remain unchanged; this does not change Floorp's profile or impose JetBrains Mono on the installer. The visual result requires a runtime check.

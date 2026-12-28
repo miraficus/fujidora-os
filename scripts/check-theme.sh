@@ -16,6 +16,7 @@ required_files=(
     etc/skel/.config/conky/conky.conf
     etc/skel/.config/kitty/kitty.conf
     etc/skel/.config/kxkbrc
+    usr/share/fujidora/anaconda-dark-user.js
     etc/anaconda/conf.d/90-fujidora.conf
     usr/share/anaconda/post-scripts/90-fujidora-kernel.ks
     etc/greetd/regreet.css
